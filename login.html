@@ -74,9 +74,10 @@
             font-family: 'Courier New';
             font-weight: bold;
             font-size: 13px;
-            cursor: hand2;
+            cursor: pointer; /* Correção técnica aqui */
             margin-top: 15px;
             box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+            transition: all 0.3s ease;
         }
         .btn-access:hover {
             background-color: #33ffdd;
@@ -88,6 +89,13 @@
             font-size: 10px;
             letter-spacing: 1px;
         }
+        .error-msg {
+            color: #ff5555;
+            font-size: 11px;
+            margin-top: 10px;
+            display: none;
+            text-shadow: 0 0 5px rgba(255, 85, 85, 0.4);
+        }
     </style>
 </head>
 <body>
@@ -95,18 +103,19 @@
     <div class="login-box">
         <h2>// AEGIS_CLOUD_LOGIN</h2>
         
-        <form onsubmit="event.preventDefault(); alert('AUTENTICAÇÃO PROTOCOLADA: Conectando à Central S.V.U.G Cloud...');">
+        <form id="loginForm">
             <div class="input-group">
                 <label>OPERADOR / USUÁRIO:</label>
-                <input type="text" placeholder="ex: jhonny_admin" required>
+                <input type="text" id="usuario" placeholder="ex: jhonny_admin" required autocomplete="off">
             </div>
             
             <div class="input-group">
                 <label>CHAVE DE ACESSO (SENHA):</label>
-                <input type="password" placeholder="••••••••••••" required>
+                <input type="password" id="senha" placeholder="••••••••••••" required>
             </div>
             
-            <button type="submit" class="btn-access">[ ENTRAR NA CENTRAL ]</button>
+            <button type="submit" id="btnSubmit" class="btn-access">[ ENTRAR NA CENTRAL ]</button>
+            <div id="errorBox" class="error-msg">✗ CREDENCIAIS INVÁLIDAS NO SECURITY_CORE</div>
         </form>
 
         <div class="hud-footer">
@@ -115,5 +124,47 @@
         </div>
     </div>
 
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('btnSubmit');
+            const errorBox = document.getElementById('errorBox');
+            const user = document.getElementById('usuario').value;
+            const pass = document.getElementById('senha').value;
+            
+            // Efeito visual de carregamento cyberpunk
+            btn.innerText = "[ AUTENTICANDO CRIPTOGRAFIA... ]";
+            btn.style.backgroundColor = "#ffaa00";
+            errorBox.style.display = "none";
+            
+            try {
+                // Envia os dados para a API de autenticação do seu svug_server.py
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usuario: user, senha: pass })
+                });
+                
+                const resultado = await response.json();
+                
+                if (resultado.autenticado) {
+                    // Se a senha estiver correta, redireciona o admin para o painel de monitoramento
+                    window.location.href = resultado.redirecionar;
+                } else {
+                    // Se falhar, exibe a falha sem dar refresh na página
+                    btn.innerText = "[ ENTRAR NA CENTRAL ]";
+                    btn.style.backgroundColor = "#00ffcc";
+                    errorBox.innerText = `✗ ${resultado.mensagem}`;
+                    errorBox.style.display = "block";
+                }
+            } catch (err) {
+                btn.innerText = "[ ENTRAR NA CENTRAL ]";
+                btn.style.backgroundColor = "#00ffcc";
+                errorBox.innerText = "✗ ERRO DE CONEXÃO COM O SVUG_SERVER";
+                errorBox.style.display = "block";
+            }
+        });
+    </script>
 </body>
 </html>
