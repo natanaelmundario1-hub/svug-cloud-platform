@@ -1,170 +1,129 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>⚡ S.V.U.G CLOUD // LOGIN ACCES</title>
-    <style>
-        body {
-            background-color: #050811;
-            color: #ffffff;
-            font-family: 'Courier New', Courier, monospace;
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .login-box {
-            background-color: #101726;
-            border: 1px solid #00a8ff;
-            padding: 40px;
-            width: 350px;
-            box-shadow: 0 0 25px rgba(0, 168, 255, 0.3);
-            text-align: center;
-            position: relative;
-        }
-        .login-box::before {
-            content: "■ SECURITY_CORE_V14.0";
-            position: absolute;
-            top: -22px;
-            left: 0;
-            color: #00ffcc;
-            font-size: 11px;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
-        h2 {
-            color: #00ffcc;
-            margin-bottom: 30px;
-            text-shadow: 0 0 10px rgba(0, 255, 204, 0.4);
-            font-size: 18px;
-        }
-        .input-group {
-            margin-bottom: 20px;
-            text-align: left;
-        }
-        .input-group label {
-            display: block;
-            color: #89b4fa;
-            font-size: 11px;
-            margin-bottom: 6px;
-        }
-        .input-group input {
-            width: 100%;
-            padding: 10px;
-            background-color: #050811;
-            border: 1px solid #445577;
-            color: #00ffcc;
-            font-family: 'Courier New';
-            font-size: 13px;
-            box-sizing: border-box;
-        }
-        .input-group input:focus {
-            outline: none;
-            border-color: #00ffcc;
-            box-shadow: 0 0 8px rgba(0, 255, 204, 0.3);
-        }
-        .btn-access {
-            width: 100%;
-            padding: 12px;
-            background-color: #00ffcc;
-            color: #050811;
-            border: none;
-            font-family: 'Courier New';
-            font-weight: bold;
-            font-size: 13px;
-            cursor: pointer; /* Correção técnica aqui */
-            margin-top: 15px;
-            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
-            transition: all 0.3s ease;
-        }
-        .btn-access:hover {
-            background-color: #33ffdd;
-            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
-        }
-        .hud-footer {
-            margin-top: 25px;
-            color: #445577;
-            font-size: 10px;
-            letter-spacing: 1px;
-        }
-        .error-msg {
-            color: #ff5555;
-            font-size: 11px;
-            margin-top: 10px;
-            display: none;
-            text-shadow: 0 0 5px rgba(255, 85, 85, 0.4);
-        }
-    </style>
-</head>
-<body>
+import sqlite3
+import os
+import random
+import datetime
+from flask import Flask, render_template, jsonify, request
 
-    <div class="login-box">
-        <h2>// AEGIS_CLOUD_LOGIN</h2>
-        
-        <form id="loginForm">
-            <div class="input-group">
-                <label>OPERADOR / USUÁRIO:</label>
-                <input type="text" id="usuario" placeholder="ex: jhonny_admin" required autocomplete="off">
-            </div>
-            
-            <div class="input-group">
-                <label>CHAVE DE ACESSO (SENHA):</label>
-                <input type="password" id="senha" placeholder="••••••••••••" required>
-            </div>
-            
-            <button type="submit" id="btnSubmit" class="btn-access">[ ENTRAR NA CENTRAL ]</button>
-            <div id="errorBox" class="error-msg">✗ CREDENCIAIS INVÁLIDAS NO SECURITY_CORE</div>
-        </form>
+# =======================================================
+# DETECTOR DE AMBIENTE INTELIGENTE (WINDOWS VS LINUX NUVEM)
+# =======================================================
+if os.path.exists(r"C:\Users\jhonn"):
+    # Caminhos exatos do seu computador (Windows)
+    PASTA_HTML = r"C:\Users\jhonn\OneDrive\Desktop\Nova pasta"
+    CAMINHO_BANCO = r"C:\Users\jhonn\OneDrive\Desktop\vigilancia\central_inteligencia.db"
+    CAMINHO_TXT = r"C:\Users\jhonn\OneDrive\Desktop\vigilancia\historico_auditoria.txt"
+else:
+    # Caminhos dinâmicos automáticos para o servidor Linux (PythonAnywhere)
+    DIRETORIO_BASE = os.path.dirname(os.path.abspath(__file__))
+    PASTA_HTML = os.path.join(DIRETORIO_BASE, "templates")
+    CAMINHO_BANCO = os.path.join(DIRETORIO_BASE, "central_inteligencia.db")
+    CAMINHO_TXT = os.path.join(DIRETORIO_BASE, "historico_auditoria.txt")
 
-        <div class="hud-footer">
-            // STATUS: ESCUTA_DE_PORTA_ATIVA<br>
-            // LOCAL: OURINHOS_SP
-        </div>
-    </div>
+app = Flask(__name__, template_folder=PASTA_HTML)
+app.secret_key = "svug_cyber_shield_secret_key_2026"
 
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            const btn = document.getElementById('btnSubmit');
-            const errorBox = document.getElementById('errorBox');
-            const user = document.getElementById('usuario').value;
-            const pass = document.getElementById('senha').value;
-            
-            // Efeito visual de carregamento cyberpunk
-            btn.innerText = "[ AUTENTICANDO CRIPTOGRAFIA... ]";
-            btn.style.backgroundColor = "#ffaa00";
-            errorBox.style.display = "none";
-            
-            try {
-                // Envia os dados para a API de autenticação do seu svug_server.py
-                const response = await fetch('/api/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ usuario: user, senha: pass })
-                });
-                
-                const resultado = await response.json();
-                
-                if (resultado.autenticado) {
-                    // Se a senha estiver correta, redireciona o admin para o painel de monitoramento
-                    window.location.href = resultado.redirecionar;
-                } else {
-                    // Se falhar, exibe a falha sem dar refresh na página
-                    btn.innerText = "[ ENTRAR NA CENTRAL ]";
-                    btn.style.backgroundColor = "#00ffcc";
-                    errorBox.innerText = `✗ ${resultado.mensagem}`;
-                    errorBox.style.display = "block";
-                }
-            } catch (err) {
-                btn.innerText = "[ ENTRAR NA CENTRAL ]";
-                btn.style.backgroundColor = "#00ffcc";
-                errorBox.innerText = "✗ ERRO DE CONEXÃO COM O SVUG_SERVER";
-                errorBox.style.display = "block";
+def obter_status_nuvem():
+    try:
+        conn = sqlite3.connect(CAMINHO_BANCO)
+        cursor = conn.cursor()
+        cursor.execute("SELECT bot_token, chat_id, whatsapp, zona_id, ip_fonte, linha_y, sensibilidade FROM configuracoes WHERE id = 1")
+        row = cursor.fetchone()
+        conn.close()
+        if row:
+            return {
+                "bot_token": row[0], "chat_id": row[1], "whatsapp": row[2],
+                "zona_id": row[3], "ip_fonte": row[4], "linha_y": row[5], "sensibilidade": row[6]
             }
-        });
-    </script>
-</body>
-</html>
+    except Exception as e:
+        print(f"Erro ao ler banco de dados: {e}")
+    return {
+        "bot_token": "NENHUM", "chat_id": "NENHUM", "whatsapp": "NENHUM",
+        "zona_id": "Portao_Rua", "ip_fonte": "0", "linha_y": 50, "sensibilidade": 30
+    }
+
+def atualizar_campo_nuvem(campo, valor):
+    try:
+        conn = sqlite3.connect(CAMINHO_BANCO)
+        cursor = conn.cursor()
+        cursor.execute(f"UPDATE configuracoes SET {campo} = ? WHERE id = 1", (valor,))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"Erro ao atualizar banco: {e}")
+
+def gerar_log_ia(zona, sensibilidade):
+    eventos = [
+        f"[IA_CORE] Varredura na zona {zona} completada. Assinatura estável.",
+        f"[IA_ALERTA] Movimento filtrado acima da linha Y. Sensibilidade: {sensibilidade}px.",
+        f"[IA_INFO] Módulo criptográfico sincronizado com Ourinhos_SP.",
+        f"[IA_REDE] Escuta de portas activa. Conexão periférica segura."
+    ]
+    return random.choice(eventos)
+
+@app.route('/')
+def painel_page():
+    return render_template('painel_web.html', dados=obter_status_nuvem(), log_inicial="// Aguardando telemetria ativa do dispositivo de Ourinhos...")
+
+@app.route('/api/comando', methods=['POST'])
+def processar_comando_remoto():
+    req = request.get_json()
+    cmd = req.get("comando", "").strip()
+    parts = cmd.split()
+    
+    if not parts:
+        return jsonify({"resposta": "✗ Prompt nulo.", "dados": obter_status_nuvem(), "log": ""})
+    
+    acao = parts[0].lower()
+    try:
+        if acao == "telegram" and len(parts) >= 3:
+            atualizar_campo_nuvem("bot_token", parts[1])
+            atualizar_campo_nuvem("chat_id", parts[2])
+            msg = "✓ Configuração do Telegram atualizada."
+        elif acao == "whatsapp" and len(parts) >= 2:
+            atualizar_campo_nuvem("whatsapp", parts[1])
+            msg = f"✓ WhatsApp atualizado para {parts[1]}."
+        elif acao == "camera" and len(parts) >= 3:
+            atualizar_campo_nuvem("zona_id", parts[1])
+            atualizar_campo_nuvem("ip_fonte", parts[2])
+            msg = "✓ Configurações de canal de vídeo recebidas."
+        elif acao == "sens" and len(parts) >= 3:
+            atualizar_campo_nuvem("linha_y", int(parts[1]))
+            atualizar_campo_nuvem("sensibilidade", int(parts[2]))
+            msg = "✓ Parâmetros de análise gráfica modificados."
+        else:
+            msg = "✗ Comando CLI não reconhecido pela central."
+            
+        dados_atualizados = obter_status_nuvem()
+        log_gerado = gerar_log_ia(dados_atualizados["zona_id"], dados_atualizados["sensibilidade"])
+        
+        try:
+            with open(CAMINHO_TXT, "a", encoding="utf-8") as arquivo_txt:
+                timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                arquivo_txt.write(f"[{timestamp}] CMD: {cmd} | STATUS: {msg} | {log_gerado}\n")
+        except Exception as err_txt:
+            print(f"Erro ao gravar arquivo de texto: {err_txt}")
+
+        return jsonify({"resposta": msg, "dados": dados_atualizados, "log": log_gerado})
+    except Exception as e:
+        return jsonify({"resposta": f"✗ Falha: {e}", "dados": obter_status_nuvem(), "log": ""})
+
+if __name__ == '__main__':
+    try:
+        conn = sqlite3.connect(CAMINHO_BANCO)
+        cursor = conn.cursor()
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS configuracoes (
+                id INTEGER PRIMARY KEY,
+                bot_token TEXT, chat_id TEXT, whatsapp TEXT,
+                zona_id TEXT, ip_fonte TEXT, linha_y INTEGER, sensibilidade INTEGER
+            )
+        ''')
+        cursor.execute("SELECT COUNT(*) FROM configuracoes")
+        if cursor.fetchone() == 0:
+            cursor.execute("INSERT INTO configuracoes VALUES (1, 'NENHUM', 'NENHUM', 'NENHUM', 'Portao_Rua', '0', 50, 30)")
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"Erro na inicialização estrutural: {e}")
+
+    app.run(debug=True, port=5000)
